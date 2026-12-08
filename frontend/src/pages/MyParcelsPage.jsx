@@ -88,25 +88,34 @@ export default function MyParcelsPage() {
     }
   };
 
-  // Client-side filter derived at render time without new API call
+  // Client-side filter & KPI counts derived at render time without new API calls
   const filteredParcels =
     statusFilter === 'All'
       ? parcels
       : parcels.filter((parcel) => parcel.status === statusFilter);
 
+  const bookedCount = parcels.filter((p) => p.status === 'booked').length;
+  const activeTransitCount = parcels.filter(
+    (p) => p.status === 'in-transit' || p.status === 'out-for-delivery'
+  ).length;
+  const deliveredCount = parcels.filter((p) => p.status === 'delivered').length;
+
   return (
     <div className="container">
       <div className="page-header">
-        <h1>My Parcels</h1>
+        <div>
+          <h1 className="page-title">My Parcels</h1>
+          <p className="page-subtitle">
+            Track active shipments, filter by delivery stage, or cancel booked parcels.
+          </p>
+        </div>
 
         <div className="filter-bar">
-          <label htmlFor="statusFilter" style={{ fontSize: '0.9rem', fontWeight: 600 }}>
-            Filter by status:
-          </label>
+          <label htmlFor="statusFilter">Status:</label>
           <select
             id="statusFilter"
             className="form-control"
-            style={{ width: 'auto' }}
+            style={{ width: 'auto', border: 'none', background: 'var(--surface-subtle)' }}
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -118,6 +127,33 @@ export default function MyParcelsPage() {
           </select>
         </div>
       </div>
+
+      {!loading && !error && (
+        <div className="kpi-strip">
+          <div className="kpi-card">
+            <div className="kpi-label">Total Shipments</div>
+            <div className="kpi-value">{parcels.length}</div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Booked</div>
+            <div className="kpi-value" style={{ color: '#1d4ed8' }}>
+              {bookedCount}
+            </div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">In Transit</div>
+            <div className="kpi-value" style={{ color: '#c2410c' }}>
+              {activeTransitCount}
+            </div>
+          </div>
+          <div className="kpi-card">
+            <div className="kpi-label">Delivered</div>
+            <div className="kpi-value" style={{ color: '#15803d' }}>
+              {deliveredCount}
+            </div>
+          </div>
+        </div>
+      )}
 
       {actionError && <div className="alert alert-error">{actionError}</div>}
 

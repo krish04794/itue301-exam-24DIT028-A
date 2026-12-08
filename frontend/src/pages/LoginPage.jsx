@@ -38,7 +38,7 @@ export default function LoginPage() {
         if (!res.ok) {
           throw new Error(data.message || 'Registration failed.');
         }
-        setSuccessMsg('Registration successful! Please log in with your credentials.');
+        setSuccessMsg('Account created! Sign in with your new credentials.');
         setMode('login');
         setPassword('');
       } else {
@@ -63,110 +63,142 @@ export default function LoginPage() {
 
   return (
     <div className="container">
-      <div className="card auth-card">
-        <h1 style={{ marginTop: 0, marginBottom: '0.25rem', fontSize: '1.4rem' }}>
-          SwiftParcel Portal
-        </h1>
-        <p style={{ marginTop: 0, color: 'var(--muted)', fontSize: '0.9rem' }}>
-          Book, track, and manage courier deliveries
-        </p>
+      <div className="auth-shell">
+        <section className="auth-hero">
+          <div>
+            <span className="hero-eyebrow">Regional Courier Network</span>
+            <h1>Ship smarter, track every milestone live.</h1>
+            <p>
+              Instant fare estimation, operational hub routing, and real-time parcel
+              visibility for customers and delivery agents.
+            </p>
+          </div>
 
-        <div className="tabs">
-          <button
-            type="button"
-            className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
-            onClick={() => {
-              setMode('login');
-              setError('');
-            }}
-          >
-            Login
-          </button>
-          <button
-            type="button"
-            className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
-            onClick={() => {
-              setMode('register');
-              setError('');
-              setSuccessMsg('');
-            }}
-          >
-            Register
-          </button>
-        </div>
+          <ul className="hero-features">
+            <li>
+              <span className="hero-check">✓</span>
+              Transparent pricing: ₹50 base + ₹20/kg (1.5× Express)
+            </li>
+            <li>
+              <span className="hero-check">✓</span>
+              Live hub status &amp; instant tracking ID generation
+            </li>
+            <li>
+              <span className="hero-check">✓</span>
+              Role-secured customer &amp; dispatch agent workflows
+            </li>
+          </ul>
+        </section>
 
-        {error && <div className="alert alert-error">{error}</div>}
-        {successMsg && <div className="alert alert-success">{successMsg}</div>}
+        <section className="card auth-card">
+          <div style={{ marginBottom: '1.25rem' }}>
+            <h2 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800 }}>
+              {mode === 'login' ? 'Welcome back' : 'Create customer account'}
+            </h2>
+            <p style={{ margin: '0.25rem 0 0', color: 'var(--muted)', fontSize: '0.88rem' }}>
+              {mode === 'login'
+                ? 'Sign in to book parcels or manage deliveries.'
+                : 'Register for instant parcel booking and tracking.'}
+            </p>
+          </div>
 
-        <form onSubmit={handleSubmit}>
-          {mode === 'register' && (
+          <div className="tabs">
+            <button
+              type="button"
+              className={`tab-btn ${mode === 'login' ? 'active' : ''}`}
+              onClick={() => {
+                setMode('login');
+                setError('');
+              }}
+            >
+              Login
+            </button>
+            <button
+              type="button"
+              className={`tab-btn ${mode === 'register' ? 'active' : ''}`}
+              onClick={() => {
+                setMode('register');
+                setError('');
+                setSuccessMsg('');
+              }}
+            >
+              Register
+            </button>
+          </div>
+
+          {error && <div className="alert alert-error">{error}</div>}
+          {successMsg && <div className="alert alert-success">{successMsg}</div>}
+
+          <form onSubmit={handleSubmit}>
+            {mode === 'register' && (
+              <div className="form-group">
+                <label htmlFor="name">Full Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  className="form-control"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="Aarav Patel"
+                  required
+                />
+              </div>
+            )}
+
             <div className="form-group">
-              <label htmlFor="name">Full Name</label>
+              <label htmlFor="email">Email Address</label>
               <input
-                id="name"
-                type="text"
+                id="email"
+                type="email"
                 className="form-control"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="Aarav Patel"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="customer@swiftparcel.in"
                 required
               />
             </div>
-          )}
 
-          <div className="form-group">
-            <label htmlFor="email">Email Address</label>
-            <input
-              id="email"
-              type="email"
-              className="form-control"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="customer@swiftparcel.in"
-              required
-            />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Password</label>
-            <input
-              id="password"
-              type="password"
-              className="form-control"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="Minimum 6 characters"
-              required
-            />
-          </div>
-
-          {mode === 'register' && (
             <div className="form-group">
-              <label htmlFor="phone">Phone Number</label>
+              <label htmlFor="password">Password</label>
               <input
-                id="phone"
-                type="tel"
+                id="password"
+                type="password"
                 className="form-control"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="9825012345"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Minimum 6 characters"
+                required
               />
             </div>
-          )}
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            style={{ width: '100%' }}
-            disabled={loading}
-          >
-            {loading
-              ? 'Please wait...'
-              : mode === 'login'
-              ? 'Sign In'
-              : 'Create Customer Account'}
-          </button>
-        </form>
+            {mode === 'register' && (
+              <div className="form-group">
+                <label htmlFor="phone">Phone Number</label>
+                <input
+                  id="phone"
+                  type="tel"
+                  className="form-control"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="9825012345"
+                />
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="btn btn-primary"
+              style={{ width: '100%', marginTop: '0.25rem' }}
+              disabled={loading}
+            >
+              {loading
+                ? 'Please wait...'
+                : mode === 'login'
+                ? 'Sign In to Portal'
+                : 'Create Customer Account'}
+            </button>
+          </form>
+        </section>
       </div>
     </div>
   );

@@ -108,8 +108,8 @@ Measured using `npm run build` (`vite build`) before and after switching `AgentP
 
 | Build Configuration | Main JS Bundle File | Main JS Bundle Size | Lazy Chunk (`AgentPanel`) |
 | --- | --- | --- | --- |
-| Before Lazy Loading (static import) | `dist/assets/index-j9SliSou.js` | `180.26 kB` (`57.72 kB` gzip) | None |
-| After Lazy Loading (`React.lazy`) | `dist/assets/index-L9ZZLln0.js` | `177.75 kB` (`57.51 kB` gzip) | `dist/assets/AgentPanel-BzM6ZS5m.js` (`3.69 kB` / `1.42 kB` gzip) |
+| Before Lazy Loading (static import) | `dist/assets/index-ByheSI1J.js` | `186.04 kB` (`59.12 kB` gzip) | None |
+| After Lazy Loading (`React.lazy`) | `dist/assets/index-B-MAq5GG.js` | `181.92 kB` (`58.72 kB` gzip) | `dist/assets/AgentPanel-BIeTiRF3.js` (`5.30 kB` / `1.90 kB` gzip) |
 
 ---
 

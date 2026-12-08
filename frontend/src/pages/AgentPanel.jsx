@@ -5,6 +5,14 @@ import { useAuth } from '../context/AuthContext';
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api/v1';
 const FLOW = ['booked', 'in-transit', 'out-for-delivery', 'delivered'];
 
+const STATUS_BADGE = {
+  booked: { bg: '#dbeafe', color: '#1d4ed8' },
+  'in-transit': { bg: '#ffedd5', color: '#c2410c' },
+  'out-for-delivery': { bg: '#f3e8ff', color: '#7e22ce' },
+  delivered: { bg: '#dcfce7', color: '#15803d' },
+  cancelled: { bg: '#f1f5f9', color: '#475569' },
+};
+
 export default function AgentPanel() {
   const { token, logout } = useAuth();
   const navigate = useNavigate();
@@ -96,10 +104,20 @@ export default function AgentPanel() {
     }
   };
 
+  const operationalHubs = hubs.filter((h) => h.isOperational).length;
+  const activeParcels = parcels.filter(
+    (p) => p.status !== 'delivered' && p.status !== 'cancelled'
+  ).length;
+
   return (
     <div className="container">
       <div className="page-header">
-        <h1>Agent Panel — Status Updates & Hub Control</h1>
+        <div>
+          <h1 className="page-title">Agent Operations Panel</h1>
+          <p className="page-subtitle">
+            Advance parcel delivery stages and manage regional hub availability.
+          </p>
+        </div>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
@@ -109,8 +127,29 @@ export default function AgentPanel() {
         <div className="loading-box">Loading agent operations…</div>
       ) : (
         <>
-          <div className="card" style={{ marginBottom: '1.5rem' }}>
-            <h2 style={{ marginTop: 0, fontSize: '1.15rem' }}>Parcel Status Updates</h2>
+          <div className="kpi-strip">
+            <div className="kpi-card">
+              <div className="kpi-label">Total Parcels</div>
+              <div className="kpi-value">{parcels.length}</div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Active Shipments</div>
+              <div className="kpi-value" style={{ color: '#2563eb' }}>
+                {activeParcels}
+              </div>
+            </div>
+            <div className="kpi-card">
+              <div className="kpi-label">Operational Hubs</div>
+              <div className="kpi-value" style={{ color: '#16a34a' }}>
+                {operationalHubs} / {hubs.length}
+              </div>
+            </div>
+          </div>
+
+          <div className="card" style={{ marginBottom: '1.5rem', padding: '1.25rem' }}>
+            <h2 style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.1rem', fontWeight: 700 }}>
+              Parcel Status Updates
+            </h2>
             {parcels.length === 0 ? (
               <p style={{ color: 'var(--muted)' }}>No parcels available for status update.</p>
             ) : (
@@ -120,6 +159,7 @@ export default function AgentPanel() {
                     <tr>
                       <th>Tracking ID</th>
                       <th>Destination</th>
+                      <th>Service</th>
                       <th>Current Status</th>
                       <th>Action</th>
                     </tr>
@@ -128,11 +168,22 @@ export default function AgentPanel() {
                     {parcels.map((parcel) => {
                       const idx = FLOW.indexOf(parcel.status);
                       const nextStatus = idx !== -1 && idx < FLOW.length - 1 ? FLOW[idx + 1] : null;
+                      const badge = STATUS_BADGE[parcel.status] || STATUS_BADGE.cancelled;
                       return (
                         <tr key={parcel._id}>
-                          <td style={{ fontFamily: 'monospace' }}>{parcel.trackingId}</td>
+                          <td style={{ fontFamily: "'JetBrains Mono', monospace", fontWeight: 600 }}>
+                            {parcel.trackingId}
+                          </td>
                           <td>{parcel.destinationCity}</td>
-                          <td>{parcel.status}</td>
+                          <td style={{ textTransform: 'capitalize' }}>{parcel.serviceType}</td>
+                          <td>
+                            <span
+                              className="status-pill"
+                              style={{ backgroundColor: badge.bg, color: badge.color }}
+                            >
+                              {parcel.status}
+                            </span>
+                          </td>
                           <td>
                             {nextStatus ? (
                               <button
@@ -143,7 +194,7 @@ export default function AgentPanel() {
                                 Move to {nextStatus}
                               </button>
                             ) : (
-                              <span style={{ color: 'var(--muted)', fontSize: '0.85rem' }}>
+                              <span style={{ color: 'var(--muted)', fontSize: '0.84rem' }}>
                                 Final state
                               </span>
                             )}
@@ -157,8 +208,10 @@ export default function AgentPanel() {
             )}
           </div>
 
-          <div className="card">
-            <h2 style={{ marginTop: 0, fontSize: '1.15rem' }}>Hub Operational Status</h2>
+          <div className="card" style={{ padding: '1.25rem' }}>
+            <h2 style={{ marginTop: 0, marginBottom: '1rem', fontSize: '1.1rem', fontWeight: 700 }}>
+              Hub Operational Control
+            </h2>
             <div style={{ overflowX: 'auto' }}>
               <table className="agent-table">
                 <thead>
@@ -166,17 +219,20 @@ export default function AgentPanel() {
                     <th>Hub</th>
                     <th>City</th>
                     <th>Pincode</th>
-                    <th>Operational</th>
+                    <th>Status</th>
                     <th>Action</th>
                   </tr>
                 </thead>
                 <tbody>
                   {hubs.map((hub) => (
                     <tr key={hub._id}>
-                      <td>{hub.name}</td>
+                      <td style={{ fontWeight: 600 }}>{hub.name}</td>
                       <td>{hub.city}</td>
-                      <td>{hub.pincode}</td>
-                      <td>{hub.isOperational ? 'Yes' : 'No'}</td>
+                      <td style={{ fontFamily: "'JetBrains Mono', monospace" }}>{hub.pincode}</td>
+                      <td>
+                        <span className={`hub-dot ${hub.isOperational ? 'online' : 'offline'}`} />
+                        {hub.isOperational ? 'Operational' : 'Maintenance'}
+                      </td>
                       <td>
                         <button
                           type="button"
